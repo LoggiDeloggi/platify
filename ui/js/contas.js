@@ -77,11 +77,53 @@ function account(a) {
     failed && el('p', { class: 'danger login-error', role: 'alert', text: errorFull(failed) }));
 }
 
+function autoSync(minutes) {
+  const select = el('select', {
+    'data-fk': 'auto',
+    onchange: async (e) => {
+      try {
+        await call('view_set', { view: { auto_minutes: Number(e.target.value) } });
+      } catch (err) {
+        toast(errorFull(err));
+      }
+      await app.refresh();
+    },
+  }, [[0, 'Desligado'], [15, 'A cada 15 minutos'], [30, 'A cada 30 minutos'], [60, 'A cada hora'], [180, 'A cada 3 horas']]
+    .map(([value, text]) => el('option', { value: String(value), text })));
+  select.value = String(minutes ?? 30);
+  return el('div', {},
+    el('label', {}, el('span', { text: 'Atualizar sozinho ' }), select),
+    el('p', { class: 'muted', text: 'Busca só jogos novos ou jogados desde a última vez. O botão Sincronizar relê tudo.' }));
+}
+
+// Shift+Tab fica de fora: é da sobreposição da Steam
+const HOTKEYS = ['Shift+F7', 'Shift+F6', 'Shift+F8', 'Shift+F9', 'F10', 'Ctrl+Shift+P', 'Alt+Shift+C'];
+
+function hotkeyPicker(current) {
+  const select = el('select', {
+    'data-fk': 'hotkey',
+    onchange: async (e) => {
+      const hotkey = e.target.value;
+      try {
+        await call('view_set', { view: { hotkey } });
+        toast(`Sobreposição agora em ${hotkey}.`);
+      } catch (err) {
+        toast(errorFull(err));
+      }
+      await app.refresh();
+    },
+  }, HOTKEYS.map((value) => el('option', { value, text: value })));
+  select.value = current ?? HOTKEYS[0];
+  return el('div', {}, el('label', {}, el('span', { text: 'Atalho da sobreposição ' }), select));
+}
+
 export async function contas() {
-  const { accounts } = await call('library_get');
+  const { accounts, view } = await call('library_get');
   return [
     el('h1', { text: 'Contas' }),
     el('p', { class: 'muted', text: 'Tudo fica neste computador. A internet é usada para falar com as lojas.' }),
+    autoSync(view.auto_minutes),
+    hotkeyPicker(view.hotkey),
     accounts.length
       ? el('ul', { class: 'accounts' }, accounts.map(account))
       : emptyState('Nenhuma loja disponível', 'Reabra o aplicativo para carregar as contas.'),

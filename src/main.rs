@@ -11,7 +11,7 @@ fn sync_cli(only: Option<Store>) -> Res<()> {
     })?;
     let mut errors = Vec::new();
     for store in stores {
-        match sync(store, &|m| eprintln!("{m}")) {
+        match sync(store, true, &|m| eprintln!("{m}")) {
             Ok(m) => println!("{}: {}", store.label(), m.text),
             Err(e) => errors.push(format!("{}: {e}", store.label())),
         }

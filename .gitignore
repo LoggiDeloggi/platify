@@ -10,3 +10,4 @@ covers/
 sync.lock
 prefs.lock
 gen/
+tips.json

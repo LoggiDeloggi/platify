@@ -1,5 +1,5 @@
 import { call } from './api.js';
-import { el, button, act, app, cover, progress, missing, pinButton, setHidden, setPlayed, openTarget,
+import { tipsBlock, el, button, act, app, cover, progress, missing, pinButton, setHidden, setPlayed, openTarget,
   noteBox, noteToggle, achievementRow, emptyState, kbdHint, keyId, fmtPlaytime, fmtWhen, STORES } from './ui.js';
 
 const ORDERS = [ // "rarity_desc" = maior porcentagem primeiro = comuns
@@ -48,7 +48,14 @@ export async function jogo(store, id) {
     list = emptyState('Platina completa', 'Todas as conquistas estão feitas.',
       button('Mostrar as feitas', { class: 'btn', 'data-fk': 'show-done', onclick: () => setView({ hide_done: false }) }, 'eye'));
   } else {
-    list = el('ul', { class: 'ach-list' }, visible.map((a) => achievementRow({ key, a, steamGuides: steam_guides })));
+    const rows = visible.map((a) => achievementRow({ key, a, steamGuides: steam_guides }));
+    const status = el('p', { class: 'muted' });
+    list = el('div', {}, status, el('ul', { class: 'ach-list' }, rows));
+    // as dicas vêm da internet: a tela não espera por elas
+    call('tips_get', { key }).then((tips) => rows.forEach((row) => {
+      const block = tipsBlock(tips.filter((t) => t.achievement === row.dataset.ach), true);
+      if (block) row.querySelector('.ach-body').append(block);
+    })).catch(() => { status.textContent = 'Não foi possível buscar as dicas da comunidade.'; });
   }
 
   return [

@@ -265,7 +265,7 @@ fn achievements(session: &Session, namespace: &str, old: &[Achievement]) -> Res<
     merge(&portuguese, &english, &player, &dates, old)
 }
 
-pub(crate) fn sync(report: &dyn Fn(Progress)) -> Res<Summary> {
+pub(crate) fn sync(full: bool, report: &dyn Fn(Progress)) -> Res<Summary> {
     let old = crate::token(Store::Epic)?.ok_or("Epic: faça o login primeiro")?;
     let token = token("refresh_token", "refresh_token", &old)
         .map_err(|e| format!("{e} (se persistir, entre de novo na Epic)"))?;
@@ -274,7 +274,7 @@ pub(crate) fn sync(report: &dyn Fn(Progress)) -> Res<Summary> {
     let cache = crate::load(Store::Epic)?;
     let (games, unnamed) = games(&session, &cache, report)?;
     let path = crate::data_dir().join(Store::Epic.file());
-    crate::sync_store(&path, &games, unnamed, report, |id, old| match achievements(&session, id, old) {
+    crate::sync_store(&path, &games, unnamed, full, report, |id, old| match achievements(&session, id, old) {
         Ok(list) => Fetch::Ok(list),
         Err(e) => Fetch::Failed(e),
     })

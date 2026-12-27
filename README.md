@@ -6,6 +6,9 @@ No telemetry. GOG and Epic rely on unofficial APIs. The interface and docs are i
 
 ---
 
+> **Feito com vibe coding.** O código deste projeto foi escrito em grande parte por IA, guiado por conversa. Há testes
+> automatizados, mas nem tudo foi revisado por uma pessoa: leia o código antes de confiar suas contas a ele.
+
 Platify reúne Steam, GOG e Epic para quem busca a platina: o que falta em cada jogo, o que está perto de fechar e as
 conquistas que você decidiu perseguir. Seus dados ficam no seu computador.
 
@@ -21,6 +24,13 @@ conquistas que você decidiu perseguir. Seus dados ficam no seu computador.
   completos e sem conquistas.
 - **Jogo:** conquistas com a raridade quando a loja informa, opção de esconder as feitas, rastreio, notas no jogo e
   em cada conquista, marcar como "já joguei" e ocultar o jogo.
+- **Atualização sozinha:** com o app aberto, a cada 30 minutos (ajustável em Contas) ele busca só jogos novos ou
+  jogados desde a última vez. **Sincronizar** relê tudo.
+- **Sobreposição no jogo:** `Shift+F7` (ajustável em Contas) abre uma janela por cima com o que falta e a descrição. Funciona com jogo em
+  janela ou tela cheia sem borda; em tela cheia exclusiva ela não aparece. Jogos da Steam são detectados sozinhos.
+- **Dicas da comunidade:** em cada conquista, **Mandar dica** abre uma issue pública neste repositório (precisa de conta
+  no GitHub). Os votos são as reações 👍 e 👎 dela; com 100 ou mais 👎 a dica vai para o fim como troll. Para tirar uma
+  dica do ar, feche a issue.
 - **Guias:** link para os guias na Steam (quando o jogo existe lá) e para uma busca na web.
 - **Atalhos:** busca com `Ctrl+K`, `F` fixa, `T` rastreia, `H` mostra ou esconde as concluídas.
 - **Consulta sem internet:** o que já foi sincronizado fica salvo. Sincronizar, entrar nas lojas e baixar capas

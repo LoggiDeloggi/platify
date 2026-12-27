@@ -130,7 +130,9 @@ async function watchSync() {
     syncText.title = s.label;
     if (s.failed) toast(s.label);
     announce.textContent = `Sincronização terminada. ${s.label}`;
-    render();
+    syncErrors.clear();
+    // o automático não pode redesenhar a tela enquanto você digita uma nota
+    if (!document.activeElement?.matches('input, textarea')) render();
   });
   const status = await call('sync_status');
   if (status.running) showSync(status);

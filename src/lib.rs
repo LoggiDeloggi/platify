@@ -5,10 +5,13 @@ pub mod epic;
 pub mod gog;
 mod net;
 pub mod prefs;
+pub mod tips;
 pub mod view;
 
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc;
 use std::{
     collections::BTreeMap,
     env, fmt, fs, io,
@@ -141,6 +144,9 @@ pub struct Game {
     /// Segundos Unix da última busca de conquistas que deu certo, num sync que terminou bem.
     #[serde(default)]
     pub synced_at: Option<u64>,
+    /// Segundos Unix da última vez que as conquistas foram de fato pedidas à loja.
+    #[serde(default)]
+    pub fetched_at: Option<u64>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
@@ -427,17 +433,85 @@ pub struct Summary {
     pub failed: usize,
 }
 
+/// Requisições de jogos ao mesmo tempo. Modesto de propósito: acelera sem provocar o limite das lojas.
+/// 1 nos testes, para a ordem ser previsível.
+const WORKERS: usize = if cfg!(test) { 1 } else { 6 };
+
+/// Roda `work` sobre `items` em até `workers` threads e entrega cada resultado a `done`, nesta thread,
+/// na ordem de chegada. `done` devolve false para parar de começar itens novos.
+pub(crate) fn pool<T: Sync, R: Send>(
+    items: &[T],
+    workers: usize,
+    work: impl Fn(&T) -> R + Sync,
+    mut done: impl FnMut(usize, R) -> bool,
+) {
+    if workers <= 1 {
+        for (i, item) in items.iter().enumerate() {
+            if !done(i, work(item)) {
+                return;
+            }
+        }
+        return;
+    }
+    let next = AtomicUsize::new(0);
+    let (next, work) = (&next, &work);
+    thread::scope(|scope| {
+        let (send, receive) = mpsc::sync_channel(0);
+        for _ in 0..workers.min(items.len()) {
+            let send = send.clone();
+            scope.spawn(move || {
+                loop {
+                    let i = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(item) = items.get(i) else { return };
+                    // o canal fecha quando `done` pede para parar
+                    if send.send((i, work(item))).is_err() {
+                        return;
+                    }
+                }
+            });
+        }
+        drop(send);
+        for (i, result) in receive {
+            if !done(i, result) {
+                break;
+            }
+        }
+    });
+}
+
 /// Falhas seguidas, sem nenhum acerto, que indicam problema geral e não de um jogo.
 const MAX_IN_A_ROW: usize = 5;
 
-/// Atualiza o cache em `path`. `fetch` recebe o id e as conquistas já salvas;
+const DAY: u64 = 86_400;
+
+/// No sync automático: vale a pena pedir as conquistas deste jogo de novo?
+/// Novo ou jogado desde a última vez: sim. Parado: uma vez por semana (DLC pode trazer conquistas);
+/// sem nenhum registro de tempo da loja: uma vez por dia.
+fn needs_fetch(game: &Game, item: &Owned, now: u64) -> bool {
+    let (Some(list), Some(at)) = (&game.achievements, game.fetched_at) else {
+        return true;
+    };
+    let age = now.saturating_sub(at);
+    if list.is_empty() {
+        return age >= 7 * DAY;
+    }
+    let played_since = (item.playtime_min.is_some() && item.playtime_min != game.playtime_min)
+        || (item.last_played.is_some() && item.last_played != game.last_played);
+    // jogado há pouco: a sessão pode estar aberta, sem o tempo ter mudado
+    let playing = item.last_played.is_some_and(|t| now.saturating_sub(t) < 2 * DAY);
+    let has_signal = item.playtime_min.is_some() || item.last_played.is_some();
+    played_since || playing || age >= if has_signal { 7 * DAY } else { DAY }
+}
+
+/// Atualiza o cache em `path`. `full` pede tudo; senão só o que [`needs_fetch`] indicar. `fetch` recebe o id e as conquistas já salvas;
 /// `unnamed` são os jogos que ficaram de fora porque o título não pôde ser lido.
 fn sync_store(
     path: &Path,
     owned: &[Owned],
     unnamed: usize,
+    full: bool,
     report: &dyn Fn(Progress),
-    mut fetch: impl FnMut(&str, &[Achievement]) -> Fetch,
+    fetch: impl Fn(&str, &[Achievement]) -> Fetch + Sync,
 ) -> Res<Summary> {
     let mut cache = load_file(path)?;
     if owned.is_empty() && !cache.is_empty() {
@@ -449,11 +523,13 @@ fn sync_store(
     // só ganham `synced_at` se o sync inteiro terminar bem: falha não adianta o "último sync"
     let (mut current, mut ok) = (Vec::new(), 0);
     let mut last_error = String::new();
-    for (i, item) in owned.iter().enumerate() {
-        let name = &item.name;
-        report(Progress::step(i + 1, owned.len(), name));
+    let (mut kept, started) = (0, now().unwrap_or_default());
+    let mut jobs: Vec<(&Owned, Vec<Achievement>)> = Vec::new();
+    for item in owned {
         let game = cache.entry(item.id.clone()).or_default();
-        game.name = name.clone();
+        game.name = item.name.clone();
+        // decide antes de gravar o tempo novo por cima do antigo
+        let due = full || needs_fetch(game, item, started);
         game.playtime_min = item.playtime_min.or(game.playtime_min);
         game.recent_min = item.recent_min.or(game.recent_min);
         game.last_played = item.last_played.or(game.last_played);
@@ -462,38 +538,73 @@ fn sync_store(
             game.achievements.get_or_insert_with(Vec::new);
             current.push(item.id.as_str());
             skipped += 1;
-            continue;
+        } else if !due {
+            current.push(item.id.as_str());
+            kept += 1;
+        } else {
+            // até a busca dar certo, o automático continua devendo este jogo
+            game.fetched_at = None;
+            jobs.push((item, game.achievements.clone().unwrap_or_default()));
         }
-        let old = game.achievements.as_deref().unwrap_or_default();
-        let result = match fetch(&item.id, old) {
-            Fetch::Ok(list) if list.is_empty() && !old.is_empty() => {
-                Fetch::Failed("a loja devolveu uma lista de conquistas vazia".into())
-            }
-            other => other,
-        };
-        match result {
-            Fetch::Ok(mut list) => {
-                carry(&mut list, old);
-                game.achievements = Some(list);
-                current.push(item.id.as_str());
-                ok += 1;
-                in_a_row = 0;
-            }
-            Fetch::RateLimited => return Err("limite da loja persiste; sincronize mais tarde".into()),
-            Fetch::Failed(e) => {
-                report(Progress::note(format!("{name} falhou (mantive o cache): {e}")));
-                failed += 1;
-                in_a_row += 1;
-                last_error = format!("{name}: {e}");
-                // depois de um acerto, segue até o fim e vale a regra da maioria
-                if in_a_row == MAX_IN_A_ROW && ok == 0 {
-                    return Err(format!("{MAX_IN_A_ROW} falhas seguidas, parei. Última: {last_error}"));
+    }
+
+    let before = owned.len() - jobs.len();
+    let (mut finished, mut fatal) = (0, None);
+    pool(
+        &jobs,
+        WORKERS,
+        |(item, old)| fetch(&item.id, old),
+        |i, result| {
+            let (item, old) = &jobs[i];
+            let name = &item.name;
+            finished += 1;
+            report(Progress::step(before + finished, owned.len(), name));
+            let game = cache.entry(item.id.clone()).or_default();
+            let result = match result {
+                Fetch::Ok(list) if list.is_empty() && !old.is_empty() => {
+                    Fetch::Failed("a loja devolveu uma lista de conquistas vazia".into())
+                }
+                other => other,
+            };
+            match result {
+                Fetch::Ok(mut list) => {
+                    carry(&mut list, old);
+                    game.achievements = Some(list);
+                    game.fetched_at = now();
+                    current.push(item.id.as_str());
+                    ok += 1;
+                    in_a_row = 0;
+                }
+                Fetch::RateLimited => {
+                    fatal = Some("limite da loja persiste; sincronize mais tarde".to_string());
+                    return false;
+                }
+                Fetch::Failed(e) => {
+                    report(Progress::note(format!("{name} falhou (mantive o cache): {e}")));
+                    failed += 1;
+                    in_a_row += 1;
+                    last_error = format!("{name}: {e}");
+                    // depois de um acerto, segue até o fim e vale a regra da maioria
+                    if in_a_row == MAX_IN_A_ROW && ok == 0 {
+                        fatal = Some(format!("{MAX_IN_A_ROW} falhas seguidas, parei. Última: {last_error}"));
+                        return false;
+                    }
                 }
             }
-        }
-        write(path, &cache)?;
+            match write(path, &cache) {
+                Ok(()) => true,
+                Err(e) => {
+                    fatal = Some(e);
+                    false
+                }
+            }
+        },
+    );
+    if let Some(error) = fatal {
+        return Err(error);
     }
-    if failed + unnamed > ok {
+    write(path, &cache)?;
+    if failed + unnamed > ok + kept {
         let mut error = format!("a maioria falhou ({ok} atualizados, {failed} falhas, {unnamed} sem título)");
         if failed > 0 {
             error += &format!(". Última: {last_error}");
@@ -508,6 +619,9 @@ fn sync_store(
     }
     write(path, &cache)?;
     let mut text = format!("{} jogos: {skipped} sem estatísticas, {failed} falhas.", owned.len());
+    if kept > 0 {
+        text += &format!(" {kept} sem atividade, não relidos.");
+    }
     if unnamed > 0 {
         text += &format!(" {unnamed} fora da lista: não consegui ler o título.");
     }
@@ -517,7 +631,7 @@ fn sync_store(
     Ok(Summary { text, failed: failed + unnamed })
 }
 
-fn sync_steam_library(report: &dyn Fn(Progress)) -> Res<Summary> {
+fn sync_steam_library(full: bool, report: &dyn Fn(Progress)) -> Res<Summary> {
     let steam = Steam::new(var("STEAM_API_KEY")?);
     let steamid = var("STEAM_ID")?;
     let query = [("steamid", steamid.as_str()), ("include_appinfo", "1"), ("include_played_free_games", "1")];
@@ -526,7 +640,7 @@ fn sync_steam_library(report: &dyn Fn(Progress)) -> Res<Summary> {
         return Err(format!("GetOwnedGames: HTTP {status} (confira STEAM_API_KEY e STEAM_ID)"));
     }
     let library = parse_library(&body)?;
-    sync_store(&data_dir().join(Store::Steam.file()), &library, 0, report, |id, old| {
+    sync_store(&data_dir().join(Store::Steam.file()), &library, 0, full, report, |id, old| {
         let Ok(appid) = id.parse() else {
             return Fetch::Failed("appid inválido".into());
         };
@@ -569,25 +683,31 @@ fn steam_rarity(report: &dyn Fn(Progress)) -> Res<String> {
     let url = format!("{API}/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/");
     let mut games: Vec<_> =
         cache.iter_mut().filter(|(_, g)| g.achievements.as_ref().is_some_and(|l| !l.is_empty())).collect();
-    let (count, mut matched, mut total, mut in_a_row) = (games.len(), 0, 0, 0);
-    for (i, (id, game)) in games.iter_mut().enumerate() {
-        report(Progress::step(i + 1, count, format!("raridade: {}", game.name)));
-        let list = game.achievements.as_deref_mut().unwrap_or_default();
-        total += list.len();
-        match net::json(&url, net::get(&url, &[("gameid", id.as_str())], &[])) {
-            Ok(json) => {
-                matched += apply_rarity(list, &json);
-                in_a_row = 0;
-            }
-            Err(e) => {
-                report(Progress::note(format!("{}: {e}", game.name)));
-                in_a_row += 1;
-                if in_a_row == 5 {
-                    break;
+    let (count, mut matched, mut total, mut in_a_row, mut finished) = (games.len(), 0, 0, 0, 0);
+    let ids: Vec<String> = games.iter().map(|(id, _)| id.to_string()).collect();
+    pool(
+        &ids,
+        WORKERS,
+        |id| net::json(&url, net::get(&url, &[("gameid", id.as_str())], &[])),
+        |i, result| {
+            let game = &mut games[i].1;
+            finished += 1;
+            report(Progress::step(finished, count, format!("raridade: {}", game.name)));
+            let list = game.achievements.as_deref_mut().unwrap_or_default();
+            total += list.len();
+            match result {
+                Ok(json) => {
+                    matched += apply_rarity(list, &json);
+                    in_a_row = 0;
+                }
+                Err(e) => {
+                    report(Progress::note(format!("{}: {e}", game.name)));
+                    in_a_row += 1;
                 }
             }
-        }
-    }
+            in_a_row < MAX_IN_A_ROW
+        },
+    );
     if count > 0 {
         write(&path, &cache)?;
     }
@@ -595,15 +715,19 @@ fn steam_rarity(report: &dyn Fn(Progress)) -> Res<String> {
 }
 
 /// Sincroniza uma loja; devolve o resumo. Quem chama segura o [`SYNC_LOCK`].
-pub fn sync(store: Store, report: &dyn Fn(Progress)) -> Res<Summary> {
+pub fn sync(store: Store, full: bool, report: &dyn Fn(Progress)) -> Res<Summary> {
     match store {
         Store::Steam => {
-            let library = sync_steam_library(report);
+            let library = sync_steam_library(full, report);
+            // a raridade custa uma chamada por jogo: só no sync pedido por você
+            if !full {
+                return library;
+            }
             let rarity = steam_rarity(report).unwrap_or_else(|e| format!("raridade falhou: {e}"));
             library.map(|s| Summary { text: format!("{} {rarity}.", s.text), ..s })
         }
-        Store::Gog => gog::sync(report),
-        Store::Epic => epic::sync(report),
+        Store::Gog => gog::sync(full, report),
+        Store::Epic => epic::sync(full, report),
     }
 }
 
@@ -783,11 +907,11 @@ mod tests {
         let path = seeded("empty", 2);
         let before = fs::read_to_string(&path).unwrap();
         // biblioteca vazia
-        assert!(sync_store(&path, &[], 0, &|_| {}, |_, _| one()).is_err());
+        assert!(sync_store(&path, &[], 0, true, &|_| {}, |_, _| one()).is_err());
         assert_eq!(fs::read_to_string(&path).unwrap(), before);
         // lista de conquistas vazia: falha só daquele jogo
         let empty_first = |id: &str, _: &[Achievement]| if id == "0" { Fetch::Ok(vec![]) } else { one() };
-        let summary = sync_store(&path, &owned(2), 0, &|_| {}, empty_first).unwrap();
+        let summary = sync_store(&path, &owned(2), 0, true, &|_| {}, empty_first).unwrap();
         assert_eq!(summary.failed, 1);
         assert_eq!(progress(&load_file(&path).unwrap()["0"]), Some((1, 1)));
         fs::remove_file(path).unwrap();
@@ -797,19 +921,26 @@ mod tests {
     fn failed_sync_does_not_advance_last_sync() {
         let path = seeded("failed", 8);
         // tudo falha, mesmo com menos jogos que o limite
-        assert!(sync_store(&path, &owned(2), 0, &|_| {}, |_, _| Fetch::Failed("x".into())).is_err());
+        assert!(sync_store(&path, &owned(2), 0, true, &|_| {}, |_, _| Fetch::Failed("x".into())).is_err());
         // maioria falhou, mesmo com acertos antes
         let path = seeded("failed", 8);
         let later = |id: &str, _: &[Achievement]| if id < "3" { one() } else { Fetch::Failed("x".into()) };
-        assert!(sync_store(&path, &owned(8), 0, &|_| {}, later).is_err());
+        assert!(sync_store(&path, &owned(8), 0, true, &|_| {}, later).is_err());
         assert_eq!(last_sync(&path), Some(7));
         // títulos não lidos também contam para a maioria
-        assert!(sync_store(&path, &owned(1), 2, &|_| {}, |_, _| one()).is_err());
+        assert!(sync_store(&path, &owned(1), 2, true, &|_| {}, |_, _| one()).is_err());
         assert_eq!(last_sync(&path), Some(7));
         // falha isolada ainda é sucesso, e o título não lido entra na conta
         let summary =
-            sync_store(&path, &owned(8), 2, &|_| {}, |id, _| if id == "0" { Fetch::Failed("x".into()) } else { one() })
-                .unwrap();
+            sync_store(
+                &path,
+                &owned(8),
+                2,
+                true,
+                &|_| {},
+                |id, _| if id == "0" { Fetch::Failed("x".into()) } else { one() },
+            )
+            .unwrap();
         assert_eq!(summary.failed, 3);
         assert!(summary.text.contains("2 fora da lista"));
         assert!(last_sync(&path) > Some(7));
@@ -819,22 +950,22 @@ mod tests {
     #[test]
     fn five_in_a_row_abort_only_before_the_first_success() {
         let path = temp("row");
-        let mut calls = 0;
+        let calls = AtomicUsize::new(0);
         assert!(
-            sync_store(&path, &owned(20), 0, &|_| {}, |_, _| {
-                calls += 1;
+            sync_store(&path, &owned(20), 0, true, &|_| {}, |_, _| {
+                calls.fetch_add(1, Ordering::Relaxed);
                 Fetch::Failed("x".into())
             })
             .is_err()
         );
-        assert_eq!(calls, 5);
-        calls = 0;
-        let summary = sync_store(&path, &owned(20), 0, &|_| {}, |id, _| {
-            calls += 1;
+        assert_eq!(calls.load(Ordering::Relaxed), 5);
+        calls.store(0, Ordering::Relaxed);
+        let summary = sync_store(&path, &owned(20), 0, true, &|_| {}, |id, _| {
+            calls.fetch_add(1, Ordering::Relaxed);
             if (1..=6).contains(&id.parse().unwrap()) { Fetch::Failed("x".into()) } else { one() }
         })
         .unwrap();
-        assert_eq!((calls, summary.failed), (20, 6));
+        assert_eq!((calls.load(Ordering::Relaxed), summary.failed), (20, 6));
         fs::remove_file(path).unwrap();
     }
 
@@ -843,9 +974,9 @@ mod tests {
         let path = seeded("nostats", 2);
         let mut games = owned(2);
         games[0].may_have = false;
-        assert!(sync_store(&path, &games, 0, &|_| {}, |_, _| Fetch::Failed("x".into())).is_err());
+        assert!(sync_store(&path, &games, 0, true, &|_| {}, |_, _| Fetch::Failed("x".into())).is_err());
         assert_eq!(load_file(&path).unwrap()["0"].synced_at, Some(7));
-        sync_store(&path, &games, 0, &|_| {}, |_, _| one()).unwrap();
+        sync_store(&path, &games, 0, true, &|_| {}, |_, _| one()).unwrap();
         assert!(load_file(&path).unwrap()["0"].synced_at > Some(7));
         fs::remove_file(path).unwrap();
     }
@@ -960,5 +1091,56 @@ mod tests {
         assert_eq!(extract_code(" \"f00d\" ").as_deref(), Some("f00d"));
         assert_eq!(extract_code(r#"{"authorizationCode":null}"#), None);
         assert_eq!(extract_code("duas palavras"), None);
+    }
+
+    #[test]
+    fn automatic_sync_only_asks_for_what_may_have_changed() {
+        let now = 100 * DAY;
+        let item = |playtime, last| Owned { playtime_min: playtime, last_played: last, ..Default::default() };
+        let game = |list: Vec<Achievement>, age: u64| Game {
+            achievements: Some(list),
+            fetched_at: Some(now - age),
+            playtime_min: Some(10),
+            last_played: Some(1),
+            ..Default::default()
+        };
+        let some = || vec![Achievement::default()];
+        assert!(needs_fetch(&Game::default(), &item(None, None), now), "jogo novo");
+        assert!(!needs_fetch(&game(some(), 60), &item(Some(10), Some(1)), now), "parado");
+        assert!(needs_fetch(&game(some(), 60), &item(Some(11), Some(1)), now), "jogou");
+        assert!(needs_fetch(&game(some(), 60), &item(Some(10), Some(now - 60)), now), "jogando agora");
+        assert!(needs_fetch(&game(some(), DAY), &item(None, None), now), "sem registro, um dia");
+        assert!(!needs_fetch(&game(vec![], DAY), &item(Some(11), None), now), "sem conquistas");
+        assert!(needs_fetch(&game(vec![], 7 * DAY), &item(None, None), now), "sem conquistas, uma semana");
+    }
+
+    #[test]
+    fn pool_runs_everything_in_parallel_and_can_stop() {
+        let items: Vec<usize> = (0..50).collect();
+        let mut seen = [false; 50];
+        pool(
+            &items,
+            6,
+            |&n| n * 2,
+            |i, double| {
+                assert_eq!(double, i * 2);
+                seen[i] = true;
+                true
+            },
+        );
+        assert!(seen.iter().all(|&s| s));
+        let calls = AtomicUsize::new(0);
+        let mut received = 0;
+        pool(
+            &items,
+            4,
+            |_| calls.fetch_add(1, Ordering::Relaxed),
+            |_, _| {
+                received += 1;
+                received < 3
+            },
+        );
+        assert_eq!(received, 3);
+        assert!(calls.load(Ordering::Relaxed) < 10, "parou de começar itens novos");
     }
 }

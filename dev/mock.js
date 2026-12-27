@@ -168,6 +168,13 @@
     },
     open_target: ({ target }) => { console.info('open_target', target.kind); return null; },
     cover_fetch: () => false,
+    running_game: () => null,
+    tips_get: ({ key }) => (key.id === '620' ? (fx.details['steam:620'].achievements.filter((a) => !a.done).slice(0, 1)
+      .flatMap((a) => [
+        { number: 1, achievement: a.id, text: 'Comece pela ala leste.', author: 'exemplo', up: 12, down: 1, troll: false },
+        { number: 2, achievement: a.id, text: 'Desinstale o jogo.', author: 'exemplo2', up: 0, down: 140, troll: true },
+      ])) : []),
+    overlay_hide: () => null,
   };
 
   window.__TAURI__ = {

@@ -217,3 +217,11 @@ Cada comando é `platify::view::<mesmo nome>`, com os argumentos acima (`prefs`,
 - `login_submit(&store, &text)`: bloqueia; use comando `async`.
 - `open_target(target)` devolve `Opened::Url(String) | Opened::File(PathBuf)`; a casca abre com o `opener`.
 - Protocolo `cover`: servir só arquivos de `data_dir()/covers` cujo nome tenha letras, dígitos, `-`, `_` e `.jpg`.
+
+## Sync automático
+
+`View.auto_minutes` (padrão 30, 0 desliga). O app dispara os mesmos eventos `sync:*`, buscando só o que pode ter mudado.
+
+## Dicas
+
+`tips_get {key}` → `Tip[] {number, store, game, achievement, text, author, up, down, troll}`, já ordenadas. Alvos de `open_target`: `{kind: "new_tip", key, achievement}` e `{kind: "tip", number}`.

@@ -227,3 +227,22 @@ dialog::backdrop { background: var(--bg); opacity: 0.75; }
 /* zoom de 200%: a barra deixa de ser fixa para não comer a tela */
 /* calc e não @media: só assim o rem segue a fonte raiz */
 .bar { top: min(0px, calc(100vh - 30rem)); }
+
+/* ---------- sobreposição em jogo ---------- */
+body.overlay { height: 100vh; display: flex; flex-direction: column; border: 1px solid var(--line); overflow: hidden; }
+.ov-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); padding: var(--space-3); border-bottom: 1px solid var(--line); }
+.ov-head select { min-width: 0; }
+.ov-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin: 0; }
+.ov-list { flex: 1; overflow: auto; margin: 0; padding: 0 var(--space-3); list-style: none; }
+.ov-list li { padding-block: var(--space-2); border-bottom: 1px solid var(--line); }
+.ov-list p { margin: 0; }
+.ov-name { font-weight: 600; }
+.ov-done .ov-name { color: var(--muted); }
+.ov-foot { margin: 0; padding: var(--space-2) var(--space-3); border-top: 1px solid var(--line); }
+
+/* ---------- dicas da comunidade ---------- */
+.tips { margin-top: var(--space-2); }
+.tips ul { margin: 0; padding: 0; list-style: none; }
+.tips li { padding-block: var(--space-2); border-top: 1px solid var(--line); }
+.tips p { margin: 0; }
+.tip-text { white-space: pre-line; overflow-wrap: anywhere; }

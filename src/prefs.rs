@@ -17,6 +17,10 @@ pub struct View {
     pub sort: String,
     pub hide_done: bool,
     pub ach_sort: String,
+    /// Intervalo do sync automático em minutos; 0 desliga.
+    pub auto_minutes: u32,
+    /// Atalho global da sobreposição, ex.: "Shift+F7".
+    pub hotkey: String,
 }
 
 impl Default for View {
@@ -29,6 +33,8 @@ impl Default for View {
             sort: "closest".into(),
             hide_done: true,
             ach_sort: "rarity_desc".into(),
+            auto_minutes: 30,
+            hotkey: "Shift+F7".into(),
         }
     }
 }

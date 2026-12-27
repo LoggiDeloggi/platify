@@ -166,10 +166,27 @@ pub struct SyncStatus {
 #[derive(Deserialize, Debug, Clone)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Target {
-    Login { store: String },
+    Login {
+        store: String,
+    },
     Env {},
-    GameGuides { key: Key },
-    Guide { key: Key, achievement: String, site: Site },
+    GameGuides {
+        key: Key,
+    },
+    Guide {
+        key: Key,
+        achievement: String,
+        site: Site,
+    },
+    /// Abre o GitHub para escrever uma dica.
+    NewTip {
+        key: Key,
+        achievement: String,
+    },
+    /// Abre uma dica para votar.
+    Tip {
+        number: u64,
+    },
 }
 
 #[derive(Deserialize, Debug, Clone, Copy)]
@@ -639,7 +656,20 @@ pub fn sync_status() -> SyncStatus {
 }
 
 /// Sincroniza em outra thread e avisa por `emit`. Sem loja: a Steam e as que têm login.
-pub fn sync_start(only: Option<&str>, emit: impl Fn(Event) + Send + 'static) -> Result<(), Error> {
+/// Atalho salvo da sobreposição.
+pub fn hotkey() -> String {
+    prefs::load(&World::real().prefs_path()).map_or_else(|_| prefs::View::default().hotkey, |p| p.view.hotkey)
+}
+
+/// Intervalo do sync automático em minutos; 0 = desligado (ou prefs.json ilegível).
+pub fn auto_minutes() -> u32 {
+    match prefs::load(&World::real().prefs_path()).map(|p| p.view.auto_minutes) {
+        Ok(0) | Err(_) => 0,
+        Ok(minutes) => minutes.max(5),
+    }
+}
+
+pub fn sync_start(only: Option<&str>, auto: bool, emit: impl Fn(Event) + Send + 'static) -> Result<(), Error> {
     let only = only.map(store).transpose()?;
     let busy = Busy::acquire(crate::data_dir())?;
     *lock(&STATUS) = SyncStatus {
@@ -649,8 +679,11 @@ pub fn sync_start(only: Option<&str>, emit: impl Fn(Event) + Send + 'static) -> 
         ..Default::default()
     };
     thread::spawn(move || {
-        let stores =
-            Store::ALL.into_iter().filter(|s| only.map_or(*s == Store::Steam || crate::connected(*s), |o| o == *s));
+        // o automático não reclama todo intervalo de uma Steam que nunca foi configurada
+        let steam = !auto || crate::var("STEAM_API_KEY").is_ok();
+        let stores = Store::ALL
+            .into_iter()
+            .filter(|s| only.map_or((*s == Store::Steam && steam) || crate::connected(*s), |o| o == *s));
         let (mut summary, mut failed) = (Vec::new(), 0);
         for store in stores {
             let report = |p: Progress| {
@@ -671,7 +704,7 @@ pub fn sync_start(only: Option<&str>, emit: impl Fn(Event) + Send + 'static) -> 
                 (s.current, s.total) = (0, 0);
             }
             report(Progress::step(0, 0, "buscando a biblioteca"));
-            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::sync(store, &report)))
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::sync(store, !auto, &report)))
                 .unwrap_or_else(|_| Err("o sync parou por um erro interno".into()));
             match result {
                 Ok(message) => {
@@ -730,6 +763,14 @@ pub fn login_submit(slug: &str, text: &str) -> Result<Account, Error> {
 }
 
 /// Monta a URL ou o arquivo a abrir; a interface nunca manda URL.
+/// Dicas da comunidade para as conquistas de um jogo. Bloqueia na rede.
+pub fn tips_get(key: &Key) -> Result<Vec<crate::tips::Tip>, Error> {
+    let world = World::real();
+    let data = world.data()?;
+    let (store, _) = data.game(key)?;
+    crate::tips::for_game(store.slug(), &key.id).map_err(|e| Error::new(Code::Network, e))
+}
+
 pub fn open_target(target: Value) -> Result<Opened, Error> {
     resolve(&World::real(), target)
 }
@@ -742,6 +783,15 @@ fn resolve(world: &World, target: Value) -> Result<Opened, Error> {
             Store::Epic => Ok(Opened::Url(crate::epic::LOGIN_URL.into())),
             Store::Steam => Err(invalid("a Steam usa o .env")),
         },
+        Target::Tip { number } => Ok(Opened::Url(crate::tips::issue_url(number))),
+        Target::NewTip { key, achievement } => {
+            let data = world.data()?;
+            let (store, game) = data.game(&key)?;
+            let a = game.achievements.iter().flatten().find(|a| a.id == achievement);
+            let a = a.ok_or_else(|| not_found("conquista não está no cache"))?;
+            let title = format!("{}: {}", game.name, name_of(a));
+            Ok(Opened::Url(crate::tips::new_url(store.slug(), &key.id, &a.id, &title)))
+        }
         Target::Env {} => {
             let path = world.dir.join(".env");
             if !path.is_file() {

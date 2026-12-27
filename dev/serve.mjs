@@ -25,7 +25,7 @@ createServer(async (req, res) => {
       const file = resolve(ui, `.${path === '/' ? '/index.html' : path}`);
       if (!file.startsWith(ui + sep)) throw new Error('fora de ui/');
       body = await readFile(file);
-      if (file.endsWith('index.html')) {
+      if (file.endsWith('.html')) {
         body = body.toString().replace('<script type="module"', '<script src="/__mock.js"></script>\n  <script type="module"');
       }
     }

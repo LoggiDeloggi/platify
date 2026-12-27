@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Platify overlay</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="js/overlay.js"></script>
+</head>
+<body class="overlay">
+  <header class="ov-head">
+    <select id="jogo" aria-label="Jogo"></select>
+    <button type="button" id="fechar" class="btn">Fechar</button>
+    <p class="ov-meta">
+      <span id="resumo" class="muted" role="status"></span>
+      <label><input type="checkbox" id="feitas"> Mostrar feitas</label>
+    </p>
+  </header>
+  <ul id="lista" class="ov-list" tabindex="0" aria-label="Conquistas"></ul>
+  <p class="ov-foot muted"><kbd id="atalho">Shift+F7</kbd> ou <kbd>Esc</kbd> fecha</p>
+</body>
+</html>

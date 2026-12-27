@@ -1027,7 +1027,7 @@
       }
     ],
     "view": {
-      "ach_sort": "rarity_desc",
+      "ach_sort": "rarity_desc", "auto_minutes": 30, "hotkey": "Shift+F7",
       "completed": "hide",
       "hide_done": true,
       "no_achievements": "hide",

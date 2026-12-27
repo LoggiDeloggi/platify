@@ -260,7 +260,7 @@ export function achievementRow({ key, a, steamGuides, extra = [] }) {
     onclick: () => openTarget({ kind: 'guide', key, achievement: a.id, site }),
   }, 'external');
 
-  return el('li', { class: `ach ${a.done ? 'is-done' : ''}`, 'data-row': true },
+  return el('li', { class: `ach ${a.done ? 'is-done' : ''}`, 'data-row': true, 'data-ach': a.id },
     el('span', { class: 'ach-mark' }, a.done ? icon('check') : null),
     el('div', { class: 'ach-body' },
       el('p', { class: 'ach-title' },
@@ -283,7 +283,25 @@ export function achievementRow({ key, a, steamGuides, extra = [] }) {
       steamGuides && guide('steam', 'Guia na Steam', true),
       guide('web', 'Buscar na web', !steamGuides),
       noteToggle(id, note, a.note),
+      button('Mandar dica', {
+        class: 'btn-quiet', 'data-fk': `newtip:${id}`,
+        onclick: () => openTarget({ kind: 'new_tip', key, achievement: a.id }),
+      }, 'external'),
       extra));
+}
+
+/* ---------- dicas da comunidade ---------- */
+/** Fechado por padrão (spoiler). Texto de terceiros: só textContent. A ordem já vem do Rust. */
+export function tipsBlock(tips, canVote) {
+  if (!tips.length) return null;
+  return el('details', { class: 'tips' },
+    el('summary', { text: `Dicas (${tips.length})` }),
+    el('ul', {}, tips.map((t) => el('li', { class: t.troll ? 'muted' : null },
+      el('p', { class: 'tip-text', text: t.text }),
+      el('p', { class: 'muted', text: [t.troll && 'Marcada como troll', `por ${t.author}`, `${t.up} a favor, ${t.down} contra`]
+        .filter(Boolean).join(' · ') }),
+      canVote && button('Votar no GitHub', { class: 'btn-quiet', onclick: () => openTarget({ kind: 'tip', number: t.number }) },
+        'external')))));
 }
 
 /* ---------- estados ---------- */

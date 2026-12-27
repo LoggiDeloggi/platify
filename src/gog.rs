@@ -194,37 +194,55 @@ fn playtime(session: &Session, id: &str) -> Option<u32> {
     u32::try_from(json["time_sum"].as_u64()?).ok()
 }
 
-pub(crate) fn sync(report: &dyn Fn(Progress)) -> Res<Summary> {
+/// (título, ou None se não for um jogo; minutos jogados)
+type Lookup = (Res<Option<String>>, Option<u32>);
+
+pub(crate) fn sync(full: bool, report: &dyn Fn(Progress)) -> Res<Summary> {
     let session = session()?;
     let cache = crate::load(Store::Gog)?;
     let ids = owned(&session)?;
     let (mut games, mut unnamed) = (Vec::new(), 0);
-    for (i, id) in ids.iter().enumerate() {
-        report(Progress::step(i + 1, ids.len(), "lendo a biblioteca"));
-        let name = match cache.get(id) {
-            Some(game) => Some(game.name.clone()),
-            None => {
-                let url = format!("https://gamesdb.gog.com/platforms/gog/external_releases/{id}");
-                match net::json(&url, net::get(&url, &[], &[])).and_then(|entry| title(&entry)) {
-                    Ok(name) => name,
-                    Err(e) => {
-                        report(Progress::note(format!("{id}: {e}")));
-                        unnamed += 1;
-                        None
-                    }
+    // título e horas de cada jogo, vários ao mesmo tempo; a ordem da biblioteca é mantida
+    let mut read: Vec<Option<Lookup>> = ids.iter().map(|_| None).collect();
+    let mut finished = 0;
+    crate::pool(
+        &ids,
+        crate::WORKERS,
+        |id| {
+            let name = match cache.get(id) {
+                Some(game) => Ok(Some(game.name.clone())),
+                None => {
+                    let url = format!("https://gamesdb.gog.com/platforms/gog/external_releases/{id}");
+                    net::json(&url, net::get(&url, &[], &[])).and_then(|entry| title(&entry))
                 }
+            };
+            let playtime_min = matches!(name, Ok(Some(_))).then(|| playtime(&session, id)).flatten();
+            (name, playtime_min)
+        },
+        |i, result| {
+            finished += 1;
+            report(Progress::step(finished, ids.len(), "lendo a biblioteca"));
+            read[i] = Some(result);
+            true
+        },
+    );
+    for (id, result) in ids.iter().zip(read) {
+        match result {
+            Some((Ok(Some(name)), playtime_min)) => {
+                games.push(Owned { id: id.clone(), name, may_have: true, playtime_min, ..Default::default() });
             }
-        };
-        if let Some(name) = name {
-            let playtime_min = playtime(&session, id);
-            games.push(Owned { id: id.clone(), name, may_have: true, playtime_min, ..Default::default() });
+            Some((Err(e), _)) => {
+                report(Progress::note(format!("{id}: {e}")));
+                unnamed += 1;
+            }
+            _ => {}
         }
     }
     if games.is_empty() && !ids.is_empty() {
         return Err("GOG: não consegui ler o título de nenhum jogo".into());
     }
     let path = crate::data_dir().join(Store::Gog.file());
-    crate::sync_store(&path, &games, unnamed, report, |id, _| match achievements(&session, id) {
+    crate::sync_store(&path, &games, unnamed, full, report, |id, _| match achievements(&session, id) {
         Ok(list) => Fetch::Ok(list),
         Err(e) => Fetch::Failed(e),
     })
