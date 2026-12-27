@@ -290,19 +290,22 @@ impl Steam {
 
     /// id da conquista -> (nome em inglês, secreta).
     fn schema(&self, appid: u32) -> Res<BTreeMap<String, (String, bool)>> {
+        let list = self.schema_list(appid, "english")?;
+        Ok(list
+            .iter()
+            .filter_map(|a| Some((a["name"].as_str()?.into(), (a["displayName"].as_str()?.into(), a["hidden"] == 1))))
+            .collect())
+    }
+
+    fn schema_list(&self, appid: u32, language: &str) -> Res<Vec<Value>> {
         let appid = appid.to_string();
-        let query = [("appid", appid.as_str()), ("l", "english")];
+        let query = [("appid", appid.as_str()), ("l", language)];
         let (status, body) = self.get("ISteamUserStats/GetSchemaForGame/v2/", &query)?;
         if status != 200 {
             return Err(format!("HTTP {status}"));
         }
         let json: Value = serde_json::from_str(&body).map_err(|e| e.to_string())?;
-        let list = json["game"]["availableGameStats"]["achievements"].as_array();
-        Ok(list
-            .into_iter()
-            .flatten()
-            .filter_map(|a| Some((a["name"].as_str()?.into(), (a["displayName"].as_str()?.into(), a["hidden"] == 1))))
-            .collect())
+        Ok(json["game"]["availableGameStats"]["achievements"].as_array().cloned().unwrap_or_default())
     }
 }
 
@@ -659,6 +662,60 @@ fn sync_steam_library(full: bool, report: &dyn Fn(Progress)) -> Res<Summary> {
         }
         result
     })
+}
+
+/// O jogo da busca da loja com o mesmo título; senão o título mais longo que começa o nosso
+/// ("Rise of the Tomb Raider" para "... 20 Year Celebration").
+fn best_match(wanted: &str, found: &Value) -> Option<u32> {
+    let wanted = normalize(wanted);
+    let items = found["items"].as_array()?;
+    let (_, id) = items
+        .iter()
+        .filter_map(|i| Some((normalize(i["name"].as_str()?), i["id"].as_u64()?)))
+        .filter(|(name, _)| *name == wanted || (name.len() >= 8 && wanted.starts_with(name.as_str())))
+        .max_by_key(|(name, _)| name.len())?;
+    u32::try_from(id).ok()
+}
+
+/// Lista de conquistas da Steam para um jogo de outra loja, tudo por fazer.
+pub(crate) fn steam_list(title: &str) -> Res<(u32, Vec<Achievement>)> {
+    let steam = Steam::new(var("STEAM_API_KEY")?);
+    let url = "https://store.steampowered.com/api/storesearch/";
+    let mut appid = None;
+    for term in [title, title.split(':').next().unwrap_or(title)] {
+        let found = net::json(url, net::get(url, &[("term", term), ("cc", "br"), ("l", "english")], &[]))?;
+        appid = best_match(title, &found);
+        if appid.is_some() {
+            break;
+        }
+    }
+    let appid = appid.ok_or("não achei este jogo na Steam")?;
+    let english = steam.schema(appid)?;
+    let text = |v: &Value| v.as_str().unwrap_or_default().to_string();
+    let mut list: Vec<Achievement> = steam
+        .schema_list(appid, "brazilian")?
+        .iter()
+        .filter_map(|a| {
+            let id = a["name"].as_str()?;
+            Some(Achievement {
+                id: id.into(),
+                name: text(&a["displayName"]),
+                description: text(&a["description"]),
+                english: english.get(id).map(|e| e.0.clone()).unwrap_or_default(),
+                hidden: a["hidden"] == 1,
+                ..Default::default()
+            })
+        })
+        .collect();
+    if list.is_empty() {
+        return Err("este jogo não tem conquistas na Steam".into());
+    }
+    let percents = format!("{API}/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/");
+    // sem raridade a lista ainda serve
+    if let Ok(json) = net::json(&percents, net::get(&percents, &[("gameid", &appid.to_string())], &[])) {
+        apply_rarity(&mut list, &json);
+    }
+    Ok((appid, list))
 }
 
 /// Aplica as porcentagens globais; devolve quantas conquistas casaram.
@@ -1074,6 +1131,29 @@ mod tests {
         assert_eq!(parse_library(body).unwrap(), vec![owned]);
         assert!(parse_library(r#"{"response":{}}"#).is_err());
         assert_eq!(encode("Still Alive & é"), "Still%20Alive%20%26%20%C3%A9");
+    }
+
+    #[test]
+    fn matches_store_titles() {
+        let found = serde_json::json!({"items":[
+            {"id":1,"name":"Rise"}, {"id":391220,"name":"Rise of the Tomb Raider™"}, {"id":3,"name":"Tomb Raider"}]});
+        assert_eq!(best_match("Rise of the Tomb Raider: 20 Year Celebration", &found), Some(391220));
+        assert_eq!(best_match("Tomb Raider", &found), Some(3));
+        assert_eq!(best_match("Outro Jogo", &found), None);
+    }
+
+    /// Rede e chave de verdade: `cargo test -- --ignored live_steam_list`.
+    #[test]
+    #[ignore]
+    fn live_steam_list() {
+        for title in ["Rise of the Tomb Raider: 20 Year Celebration", "Shadow of the Tomb Raider: Definitive Edition"] {
+            let (appid, list) = steam_list(title).unwrap();
+            println!("{title}: appid {appid}, {} conquistas", list.len());
+            for a in list.iter().filter(|a| ["Desbravadora", "Mulher do povo", "Compulsiva"].contains(&a.name.as_str()))
+            {
+                println!("  achei: {}", a.name);
+            }
+        }
     }
 
     #[test]

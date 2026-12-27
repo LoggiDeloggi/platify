@@ -29,7 +29,11 @@ function toolbar(view) {
 export async function jogo(store, id) {
   const key = { store, id };
   const [detail, { view }] = await Promise.all([call('game_get', { key }), call('library_get')]);
-  const { game, prefs, achievements, steam_guides } = detail;
+  const { game, prefs, achievements, steam_guides, manual } = detail;
+  const borrow = store === 'steam' ? null
+    : button('Usar a lista da Steam', {
+      class: 'btn', 'data-fk': 'steam-list', onclick: () => act(() => call('steam_list_attach', { key })),
+    }, 'external');
   const fk = keyId(key);
   const visible = view.hide_done ? achievements.filter((a) => !a.done) : achievements;
   const note = noteBox(`gamenote:${fk}`, prefs.note, `Nota sobre ${game.name}`, async (text) => {
@@ -41,14 +45,17 @@ export async function jogo(store, id) {
   let list;
   if (game.state === 'no_data') {
     list = emptyState('Sem dados de conquistas', 'A busca deste jogo na loja falhou. Sincronize para tentar de novo.',
-      button(`Sincronizar ${STORES[store]}`, { class: 'btn', 'data-fk': 'sync-store', onclick: () => app.startSync(store) }, 'sync'));
+      button(`Sincronizar ${STORES[store]}`, { class: 'btn', 'data-fk': 'sync-store', onclick: () => app.startSync(store) }, 'sync'),
+      borrow);
   } else if (!achievements.length) {
-    list = emptyState('Este jogo não tem conquistas', 'Não há o que platinar aqui.');
+    list = emptyState('Este jogo não tem conquistas', borrow
+      ? `A ${STORES[store]} não enviou nenhuma. Se o jogo tem conquistas, use a lista da Steam e marque à mão.`
+      : 'Não há o que platinar aqui.', ...(borrow ? [borrow] : []));
   } else if (!visible.length) {
     list = emptyState('Platina completa', 'Todas as conquistas estão feitas.',
       button('Mostrar as feitas', { class: 'btn', 'data-fk': 'show-done', onclick: () => setView({ hide_done: false }) }, 'eye'));
   } else {
-    const rows = visible.map((a) => achievementRow({ key, a, steamGuides: steam_guides }));
+    const rows = visible.map((a) => achievementRow({ key, a, steamGuides: steam_guides, manual }));
     const status = el('p', { class: 'muted' });
     list = el('div', {}, status, el('ul', { class: 'ach-list' }, rows));
     // as dicas vêm da internet: a tela não espera por elas
@@ -87,6 +94,7 @@ export async function jogo(store, id) {
     note,
     el('section', { 'aria-labelledby': 'h-conquistas' },
       el('h2', { id: 'h-conquistas', text: 'Conquistas' }),
+      manual ? el('p', { class: 'muted', text: 'Lista da Steam, marcada à mão: o sync não atualiza este progresso.' }) : null,
       achievements.length ? toolbar(view) : null,
       list),
     kbdHint(['↑↓', 'navegar'], ['Enter', 'guia'], ['T', 'rastrear'], ['F', 'fixar'], ['H', 'mostrar feitas'], ['Esc', 'voltar']),

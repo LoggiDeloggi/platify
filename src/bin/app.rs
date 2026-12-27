@@ -33,6 +33,11 @@ fn achievement_prefs_set(key: view::Key, achievement: String, prefs: Value) -> R
 }
 
 #[tauri::command(async)]
+fn steam_list_attach(key: view::Key) -> Res<()> {
+    view::steam_list_attach(&key)
+}
+
+#[tauri::command(async)]
 fn view_set(app: tauri::AppHandle, view: Value) -> Res<View> {
     let Some(new) = view.get("hotkey").and_then(Value::as_str) else {
         return view::view_set(&view);
@@ -225,6 +230,7 @@ fn main() {
             game_get,
             game_prefs_set,
             achievement_prefs_set,
+            steam_list_attach,
             view_set,
             sync_start,
             sync_status,

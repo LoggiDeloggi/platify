@@ -31,6 +31,8 @@ conquistas que você decidiu perseguir. Seus dados ficam no seu computador.
 - **Dicas da comunidade:** em cada conquista, **Mandar dica** abre uma issue pública neste repositório (precisa de conta
   no GitHub). Os votos são as reações 👍 e 👎 dela; com 100 ou mais 👎 a dica vai para o fim como troll. Para tirar uma
   dica do ar, feche a issue.
+- **Lista da Steam para GOG e Epic:** quando a loja não envia conquistas (caso de alguns jogos antigos da Epic), a tela
+  do jogo pode usar a lista da Steam de mesmo título. O que está feito você marca à mão.
 - **Guias:** link para os guias na Steam (quando o jogo existe lá) e para uma busca na web.
 - **Atalhos:** busca com `Ctrl+K`, `F` fixa, `T` rastreia, `H` mostra ou esconde as concluídas.
 - **Consulta sem internet:** o que já foi sincronizado fica salvo. Sincronizar, entrar nas lojas e baixar capas

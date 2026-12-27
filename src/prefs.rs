@@ -55,6 +55,8 @@ pub struct AchievementPrefs {
     pub tracked: bool,
     pub order: u32,
     pub note: String,
+    /// Feita, só para as listas marcadas à mão.
+    pub done: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
@@ -63,6 +65,12 @@ pub struct Entry {
     #[serde(flatten)]
     pub game: GamePrefs,
     pub achievements: BTreeMap<String, AchievementPrefs>,
+    /// Jogo da Steam de onde veio a lista manual.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub steam_appid: Option<u32>,
+    /// Lista emprestada da Steam para um jogo cuja loja não envia conquistas. O sync não mexe aqui.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub manual: Vec<crate::Achievement>,
 }
 
 #[derive(Serialize, Deserialize, Debug)]

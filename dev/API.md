@@ -107,6 +107,10 @@ await invoke('game_prefs_set', { key, prefs: { playing: true } });
 
 Depois de gravar, chame `library_get` se precisar de `playing_now`/`closest`/ordem atualizados.
 
+### `steam_list_attach {key}` → `null`
+
+Só GOG e Epic, em jogo sem conquistas na própria loja: traz a lista da Steam de mesmo título. Depois, `GameDetail.manual` é `true` e `achievement_prefs_set` aceita `{done}`.
+
 ### `achievement_prefs_set {key, achievement, prefs}` → `Achievement`
 
 `achievement` é o `id`; `prefs`: subconjunto de `{tracked: bool, order: inteiro >= 0, note: string}`.

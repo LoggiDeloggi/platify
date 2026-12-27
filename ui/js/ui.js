@@ -245,7 +245,7 @@ export function noteToggle(id, box, filled, cls = 'btn-quiet') {
 }
 
 /** Linha de conquista, usada na Caçada e no Jogo. */
-export function achievementRow({ key, a, steamGuides, extra = [] }) {
+export function achievementRow({ key, a, steamGuides, manual, extra = [] }) {
   const id = `${keyId(key)}:${a.id}`;
   const secret = a.hidden && !a.description;
   const note = noteBox(`note:${id}`, a.note, `Nota sobre ${achName(a)}`, async (text) => {
@@ -272,6 +272,10 @@ export function achievementRow({ key, a, steamGuides, extra = [] }) {
       el('span', { class: 'figure', text: fmtRarity(a.rarity) }),
       el('span', { class: 'muted', text: a.rarity === null ? 'raridade' : 'dos jogadores' })),
     el('div', { class: 'ach-actions' },
+      manual && button(a.done ? 'Desmarcar' : 'Marcar como feita', {
+        class: 'btn', 'data-fk': `done:${id}`,
+        onclick: () => act(() => call('achievement_prefs_set', { key, achievement: a.id, prefs: { done: !a.done } })),
+      }, 'check'),
       button(a.tracked ? 'Rastreando' : 'Rastrear', {
         class: 'btn',
         'aria-pressed': String(a.tracked),

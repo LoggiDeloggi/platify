@@ -150,6 +150,9 @@ pub struct GameDetail {
     pub prefs: GamePrefs,
     pub achievements: Vec<Achievement>,
     pub steam_guides: bool,
+    /// Lista emprestada da Steam, marcada à mão.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub manual: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
@@ -268,7 +271,22 @@ impl World {
     }
 
     fn data(&self) -> Result<Data<'_>, Error> {
-        Ok(Data { world: self, caches: Store::ALL.map(|s| self.cache(s)), prefs: prefs::load(&self.prefs_path())? })
+        let mut caches = Store::ALL.map(|s| self.cache(s));
+        let prefs = prefs::load(&self.prefs_path())?;
+        // lista manual entra só onde a loja não mandou nada: a de verdade sempre vence
+        for (store, cache) in Store::ALL.into_iter().zip(&mut caches) {
+            for (id, game) in cache.iter_mut().flatten() {
+                let Some(entry) = prefs.entry(store.slug(), id).filter(|e| !e.manual.is_empty()) else { continue };
+                if game.achievements.as_ref().is_none_or(Vec::is_empty) {
+                    let mut list = entry.manual.clone();
+                    for a in &mut list {
+                        a.achieved = entry.achievements.get(&a.id).is_some_and(|p| p.done).into();
+                    }
+                    game.achievements = Some(list);
+                }
+            }
+        }
+        Ok(Data { world: self, caches, prefs })
     }
 }
 
@@ -283,6 +301,9 @@ impl Data<'_> {
     fn steam_appid(&self, store: Store, id: &str, name: &str) -> Option<u32> {
         if store == Store::Steam {
             return id.parse().ok();
+        }
+        if let Some(appid) = self.prefs.entry(store.slug(), id).and_then(|e| e.steam_appid) {
+            return Some(appid);
         }
         let wanted = crate::normalize(name);
         let steam = self.caches[index(Store::Steam)].as_ref().ok()?;
@@ -579,7 +600,10 @@ fn detail(world: &World, key: &Key) -> Result<GameDetail, Error> {
     let entry = data.prefs.entry(&key.store, &key.id);
     let mut achievements: Vec<_> = game.achievements.iter().flatten().map(|a| achievement(a, entry)).collect();
     sort_achievements(&mut achievements, &data.prefs.view.ach_sort);
+    let manual =
+        entry.and_then(|e| e.manual.first()).is_some_and(|first| achievements.iter().any(|a| a.id == first.id));
     Ok(GameDetail {
+        manual,
         game: data.row(key.clone(), game),
         prefs: entry.map(|e| e.game.clone()).unwrap_or_default(),
         achievements,
@@ -608,7 +632,26 @@ fn set_game(world: &World, key: &Key, patch: &Value) -> Result<GameRow, Error> {
     Ok(data.row(key.clone(), data.game(key)?.1))
 }
 
-/// `patch`: qualquer subconjunto de {tracked, order, note}.
+/// Traz a lista de conquistas da Steam para um jogo sem lista na própria loja. Bloqueia na rede.
+pub fn steam_list_attach(key: &Key) -> Result<(), Error> {
+    let world = World::real();
+    let name = {
+        let data = world.data()?;
+        let (store, game) = data.game(key)?;
+        if store == Store::Steam || game.achievements.as_ref().is_some_and(|l| !l.is_empty()) {
+            return Err(invalid("este jogo já tem a lista da própria loja"));
+        }
+        game.name.clone()
+    };
+    let (appid, list) = crate::steam_list(&name).map_err(classify)?;
+    prefs::update(&world.prefs_path(), |p| {
+        let entry = p.entry_mut(&key.store, &key.id);
+        (entry.steam_appid, entry.manual) = (Some(appid), list);
+        Ok(())
+    })
+}
+
+/// `patch`: qualquer subconjunto de {tracked, order, note, done}.
 pub fn achievement_prefs_set(key: &Key, achievement: &str, patch: &Value) -> Result<Achievement, Error> {
     set_achievement(&World::real(), key, achievement, patch)
 }
@@ -632,8 +675,13 @@ fn set_achievement(world: &World, key: &Key, id: &str, patch: &Value) -> Result<
             let last = entry.achievements.values().filter(|a| a.tracked).map(|a| a.order).max();
             new.order = last.map_or(1, |n| n.saturating_add(1));
         }
+        let done = new.done;
         entry.achievements.insert(id.into(), new);
-        Ok(achievement(cached, Some(entry)))
+        let mut saved = achievement(cached, Some(entry));
+        if !entry.manual.is_empty() {
+            saved.done = done;
+        }
+        Ok(saved)
     })
 }
 
@@ -956,6 +1004,25 @@ mod tests {
         // fora de "Jogando agora" não baixa capa
         assert_eq!(fetch_cover(&w, &key("3")), Ok(false));
         assert!(!w.dir.join("covers").exists());
+    }
+
+    #[test]
+    fn manual_list_fills_only_empty_games() {
+        let w = world("manual");
+        prefs::update(&w.prefs_path(), |p| {
+            for id in ["5", "2"] {
+                let a = crate::Achievement { id: "M".into(), ..Default::default() };
+                let entry = p.entry_mut("steam", id);
+                (entry.steam_appid, entry.manual) = (Some(391220), vec![a]);
+            }
+            Ok(())
+        })
+        .unwrap();
+        assert!(set_achievement(&w, &key("5"), "M", &json!({"done": true})).unwrap().done);
+        let d = detail(&w, &key("5")).unwrap();
+        assert_eq!((d.manual, d.game.done, d.game.total), (true, 1, 1));
+        let real = detail(&w, &key("2")).unwrap();
+        assert_eq!((real.manual, real.game.total), (false, 2), "a lista da loja vence");
     }
 
     #[test]
