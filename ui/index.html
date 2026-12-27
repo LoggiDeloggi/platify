@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Platify</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a id="pular" class="skip" href="#conteudo">Pular para o conteúdo</a>
+  <header class="bar">
+    <div class="bar-inner">
+      <nav aria-label="Telas">
+        <a href="#/cacada">Caçada</a>
+        <a href="#/biblioteca">Biblioteca</a>
+        <a href="#/contas">Contas</a>
+      </nav>
+      <button type="button" id="abrir-busca" class="btn search-open">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#search"></use></svg>
+        <span>Buscar jogo</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+      <div class="sync">
+        <div class="sync-state">
+          <span id="sync-text" class="muted"></span>
+          <progress id="sync-bar" aria-label="Sincronização" hidden></progress>
+        </div>
+        <button type="button" id="sync" class="btn">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#sync"></use></svg>
+          Sincronizar
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="conteudo" tabindex="-1"></main>
+  <dialog id="busca" aria-label="Buscar jogo">
+    <label for="busca-campo">Buscar jogo</label>
+    <input id="busca-campo" type="text" autocomplete="off" spellcheck="false">
+    <ul id="busca-lista"></ul>
+    <p class="hints muted"><span><kbd>↑↓</kbd> escolher</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Esc</kbd> fechar</span></p>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <p id="announce" class="sr-only" role="status" aria-live="polite"></p>
+</body>
+</html>

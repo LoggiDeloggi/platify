@@ -1,0 +1,59 @@
+/* "Ficha de campo". Único lugar com cores; o resto usa var(--...). Só tema escuro. */
+:root {
+  color-scheme: dark;
+
+  --bg: oklch(0.19 0.012 210);
+  --surface: oklch(0.23 0.014 210);
+  --raised: oklch(0.28 0.016 210);
+  --line: oklch(0.36 0.016 210);      /* só divisória: não chega a 3:1, não usar em borda de controle */
+  --control: oklch(0.58 0.02 210);    /* borda e ícone de controle; não usar em texto */
+  --text: oklch(0.94 0.008 210);
+  --muted: oklch(0.74 0.014 210);
+  --accent: oklch(0.82 0.13 85);      /* ouro velho, o único acento */
+  --on-accent: oklch(0.21 0.03 85);
+  --danger: oklch(0.74 0.14 25);
+
+  --font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-figures: Bahnschrift, "Segoe UI Variable Display", "Segoe UI", sans-serif; /* números e nomes de jogo */
+  --text-13: 0.8125rem;
+  --text-14: 0.875rem;
+  --text-16: 1rem;
+  --text-19: 1.1875rem;
+  --text-23: 1.4375rem;
+  --text-28: 1.75rem;
+  --weight-regular: 400;
+  --weight-strong: 600;
+  --leading-tight: 1.25;
+  --leading-body: 1.5;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --row: 2.75rem;          /* 44 px; usar como min-height para o texto a 200% caber */
+  --row-hunt: 6rem;        /* 96 px */
+  --content-max: 75rem;    /* 1200 px */
+  --radius: 6px;
+  --border: 1px;
+  --focus-ring: 2px solid var(--accent);
+  --focus-offset: 2px;
+  --shadow-overlay: 0 8px 24px oklch(0.1 0.01 210 / 0.6); /* só dialog e popover */
+
+  --motion: 180ms;         /* só opacity e transform, nunca em resposta a teclado */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --z-bar: 10;
+  --z-popover: 20;
+  --z-dialog: 30;
+  --z-toast: 40;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+}

@@ -1,0 +1,18 @@
+[package]
+name = "platify"
+version = "0.1.0"
+edition = "2024"
+# a janela (src/bin/app.rs) entra como segundo binário; `cargo run` continua sendo a CLI
+default-run = "platify"
+
+[dependencies]
+base64 = "0.23.1"
+flate2 = "1.1.11"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tauri = { version = "2", features = ["custom-protocol"] }
+tauri-plugin-opener = "2"
+ureq = { version = "3.6.1", default-features = false, features = ["native-tls", "gzip"] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }

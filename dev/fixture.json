@@ -1,0 +1,1047 @@
+{
+  "_note": "DADOS FALSOS, inventados para desenhar as telas. Gerado por view.rs.",
+  "details": {
+    "epic:9773aa1aa54f4f7b80e44bef04986cea": {
+      "achievements": [
+        {
+          "description": "Desça até o recife.",
+          "done": true,
+          "hidden": false,
+          "id": "DIVE",
+          "name": "Primeiro mergulho",
+          "note": "",
+          "order": 0,
+          "rarity": 82.0,
+          "tracked": false,
+          "unlocked_at": 1797608800
+        },
+        {
+          "description": "Junte 100 pérolas.",
+          "done": false,
+          "hidden": false,
+          "id": "PEARL",
+          "name": "Pérola",
+          "note": "",
+          "order": 0,
+          "rarity": 26.0,
+          "tracked": false,
+          "unlocked_at": null
+        },
+        {
+          "description": "Chegue ao fundo sem usar cilindro extra.",
+          "done": false,
+          "hidden": false,
+          "id": "ABYSS",
+          "name": "Abismo",
+          "note": "",
+          "order": 0,
+          "rarity": 5.0,
+          "tracked": false,
+          "unlocked_at": null
+        }
+      ],
+      "game": {
+        "done": 1,
+        "hardest_left": {
+          "id": "ABYSS",
+          "name": "Abismo",
+          "rarity": 5.0
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "9773aa1aa54f4f7b80e44bef04986cea",
+          "store": "epic"
+        },
+        "last_activity": 1797608800,
+        "name": "Maré de Vidro",
+        "pinned": false,
+        "played": "yes",
+        "playing": true,
+        "playtime_min": 140,
+        "state": "ok",
+        "total": 3,
+        "tracked": 0
+      },
+      "prefs": {
+        "hidden": false,
+        "note": "",
+        "played": null,
+        "playing": false
+      },
+      "steam_guides": false
+    },
+    "gog:1207658": {
+      "achievements": [
+        {
+          "description": "Fale com o coro do pântano.",
+          "done": true,
+          "hidden": false,
+          "id": "FROG",
+          "name": "Amigo dos sapos",
+          "note": "",
+          "order": 0,
+          "rarity": 54.0,
+          "tracked": false,
+          "unlocked_at": 1792252000
+        },
+        {
+          "description": "Acenda todas as lanternas.",
+          "done": false,
+          "hidden": false,
+          "id": "LANTERN",
+          "name": "Vaga-lume",
+          "note": "São 9 lanternas.",
+          "order": 1,
+          "rarity": 19.6,
+          "tracked": true,
+          "unlocked_at": null
+        },
+        {
+          "description": "Liberte o barqueiro.",
+          "done": false,
+          "hidden": false,
+          "id": "CURSE",
+          "name": "Maldição quebrada",
+          "note": "",
+          "order": 0,
+          "rarity": 12.3,
+          "tracked": false,
+          "unlocked_at": null
+        },
+        {
+          "description": "Descubra quem mora no fundo.",
+          "done": false,
+          "hidden": true,
+          "id": "SECRET_KING",
+          "name": "O rei submerso",
+          "note": "",
+          "order": 0,
+          "rarity": 3.3,
+          "tracked": false,
+          "unlocked_at": null
+        }
+      ],
+      "game": {
+        "done": 1,
+        "hardest_left": {
+          "id": "SECRET_KING",
+          "name": "O rei submerso",
+          "rarity": 3.3
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "1207658",
+          "store": "gog"
+        },
+        "last_activity": 1792252000,
+        "name": "Crônicas do Pântano",
+        "pinned": false,
+        "played": "yes",
+        "playing": false,
+        "playtime_min": null,
+        "state": "ok",
+        "total": 4,
+        "tracked": 1
+      },
+      "prefs": {
+        "hidden": false,
+        "note": "Falta o capítulo 3.",
+        "played": null,
+        "playing": false
+      },
+      "steam_guides": false
+    },
+    "gog:1495134": {
+      "achievements": [
+        {
+          "description": "Toque o sino.",
+          "done": false,
+          "hidden": false,
+          "id": "RING",
+          "name": "Badalada",
+          "note": "",
+          "order": 0,
+          "rarity": 77.0,
+          "tracked": false,
+          "unlocked_at": null
+        },
+        {
+          "description": "Toque as doze melodias.",
+          "done": false,
+          "hidden": false,
+          "id": "MASTER",
+          "name": "Mestre sineiro",
+          "note": "",
+          "order": 0,
+          "rarity": 7.5,
+          "tracked": false,
+          "unlocked_at": null
+        }
+      ],
+      "game": {
+        "done": 0,
+        "hardest_left": {
+          "id": "MASTER",
+          "name": "Mestre sineiro",
+          "rarity": 7.5
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "1495134",
+          "store": "gog"
+        },
+        "last_activity": null,
+        "name": "Sino de Cobre",
+        "pinned": false,
+        "played": "no",
+        "playing": false,
+        "playtime_min": 0,
+        "state": "ok",
+        "total": 2,
+        "tracked": 0
+      },
+      "prefs": {
+        "hidden": false,
+        "note": "",
+        "played": null,
+        "playing": false
+      },
+      "steam_guides": false
+    },
+    "gog:1588000": {
+      "achievements": [
+        {
+          "description": "Monte o primeiro relógio.",
+          "done": false,
+          "hidden": false,
+          "id": "HOUR",
+          "name": "Primeira hora",
+          "note": "",
+          "order": 0,
+          "rarity": 66.0,
+          "tracked": false,
+          "unlocked_at": null
+        },
+        {
+          "description": "Termine sem voltar no tempo.",
+          "done": false,
+          "hidden": false,
+          "id": "GLASS",
+          "name": "Ampulheta",
+          "note": "",
+          "order": 0,
+          "rarity": 9.0,
+          "tracked": false,
+          "unlocked_at": null
+        }
+      ],
+      "game": {
+        "done": 0,
+        "hardest_left": {
+          "id": "GLASS",
+          "name": "Ampulheta",
+          "rarity": 9.0
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "1588000",
+          "store": "gog"
+        },
+        "last_activity": null,
+        "name": "Relojoeiro de Areia",
+        "pinned": false,
+        "played": "unknown",
+        "playing": false,
+        "playtime_min": null,
+        "state": "ok",
+        "total": 2,
+        "tracked": 0
+      },
+      "prefs": {
+        "hidden": false,
+        "note": "",
+        "played": null,
+        "playing": false
+      },
+      "steam_guides": false
+    },
+    "steam:1145": {
+      "achievements": [
+        {
+          "description": "Conserte um satélite.",
+          "done": true,
+          "hidden": false,
+          "id": "BOLT",
+          "name": "Primeiro parafuso",
+          "note": "",
+          "order": 0,
+          "rarity": 88.0,
+          "tracked": false,
+          "unlocked_at": 1797522400
+        },
+        {
+          "description": "Recrute os quatro mecânicos.",
+          "done": true,
+          "hidden": false,
+          "id": "CREW",
+          "name": "Tripulação",
+          "note": "",
+          "order": 0,
+          "rarity": 45.5,
+          "tracked": false,
+          "unlocked_at": 1797868000
+        },
+        {
+          "description": "Complete um reparo sem soltar ferramentas.",
+          "done": false,
+          "hidden": false,
+          "id": "ZERO_G",
+          "name": "Mãos firmes",
+          "note": "",
+          "order": 0,
+          "rarity": 17.3,
+          "tracked": false,
+          "unlocked_at": null
+        },
+        {
+          "description": "Recupere todas as caixas-pretas.",
+          "done": false,
+          "hidden": false,
+          "id": "ARCHIVE",
+          "name": "Arquivo morto",
+          "note": "",
+          "order": 0,
+          "rarity": 8.4,
+          "tracked": false,
+          "unlocked_at": null
+        }
+      ],
+      "game": {
+        "done": 2,
+        "hardest_left": {
+          "id": "ARCHIVE",
+          "name": "Arquivo morto",
+          "rarity": 8.4
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "1145",
+          "store": "steam"
+        },
+        "last_activity": 1798040800,
+        "name": "Oficina Orbital",
+        "pinned": false,
+        "played": "yes",
+        "playing": true,
+        "playtime_min": 310,
+        "state": "ok",
+        "total": 4,
+        "tracked": 0
+      },
+      "prefs": {
+        "hidden": false,
+        "note": "",
+        "played": null,
+        "playing": false
+      },
+      "steam_guides": true
+    },
+    "steam:2300": {
+      "achievements": [
+        {
+          "description": "Embarque no trem.",
+          "done": true,
+          "hidden": false,
+          "id": "TICKET",
+          "name": "Passagem só de ida",
+          "note": "",
+          "order": 0,
+          "rarity": 95.2,
+          "tracked": false,
+          "unlocked_at": 1780156000
+        },
+        {
+          "description": "Conduza por todas as linhas.",
+          "done": true,
+          "hidden": false,
+          "id": "CONDUCTOR",
+          "name": "Maquinista",
+          "note": "",
+          "order": 0,
+          "rarity": 33.1,
+          "tracked": false,
+          "unlocked_at": 1781020000
+        },
+        {
+          "description": "Chegue no horário em 10 estações.",
+          "done": true,
+          "hidden": false,
+          "id": "ON_TIME",
+          "name": "Pontual",
+          "note": "",
+          "order": 0,
+          "rarity": 21.0,
+          "tracked": false,
+          "unlocked_at": 1781884000
+        },
+        {
+          "description": "Veja o final verdadeiro.",
+          "done": true,
+          "hidden": false,
+          "id": "LAST_STOP",
+          "name": "Última parada",
+          "note": "",
+          "order": 0,
+          "rarity": 9.7,
+          "tracked": false,
+          "unlocked_at": 1782748000
+        }
+      ],
+      "game": {
+        "done": 4,
+        "hardest_left": null,
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "2300",
+          "store": "steam"
+        },
+        "last_activity": 1782748000,
+        "name": "Ferrovia Fantasma",
+        "pinned": false,
+        "played": "yes",
+        "playing": false,
+        "playtime_min": 900,
+        "state": "ok",
+        "total": 4,
+        "tracked": 0
+      },
+      "prefs": {
+        "hidden": false,
+        "note": "",
+        "played": null,
+        "playing": false
+      },
+      "steam_guides": true
+    },
+    "steam:4000": {
+      "achievements": [
+        {
+          "description": "Plante a primeira muda.",
+          "done": false,
+          "hidden": false,
+          "id": "SEED",
+          "name": "Semente",
+          "note": "",
+          "order": 0,
+          "rarity": 70.0,
+          "tracked": false,
+          "unlocked_at": null
+        },
+        {
+          "description": "Complete o jardim.",
+          "done": false,
+          "hidden": false,
+          "id": "BLOOM",
+          "name": "Floração",
+          "note": "",
+          "order": 0,
+          "rarity": 14.0,
+          "tracked": false,
+          "unlocked_at": null
+        }
+      ],
+      "game": {
+        "done": 0,
+        "hardest_left": {
+          "id": "BLOOM",
+          "name": "Floração",
+          "rarity": 14.0
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "4000",
+          "store": "steam"
+        },
+        "last_activity": null,
+        "name": "Jardim de Ferrugem",
+        "pinned": false,
+        "played": "no",
+        "playing": false,
+        "playtime_min": 0,
+        "state": "ok",
+        "total": 2,
+        "tracked": 0
+      },
+      "prefs": {
+        "hidden": false,
+        "note": "",
+        "played": null,
+        "playing": false
+      },
+      "steam_guides": true
+    },
+    "steam:4001": {
+      "achievements": [],
+      "game": {
+        "done": 0,
+        "hardest_left": null,
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "4001",
+          "store": "steam"
+        },
+        "last_activity": 1790092000,
+        "name": "Caderno de Bordo",
+        "pinned": false,
+        "played": "yes",
+        "playing": false,
+        "playtime_min": 55,
+        "state": "no_achievements",
+        "total": 0,
+        "tracked": 0
+      },
+      "prefs": {
+        "hidden": false,
+        "note": "",
+        "played": null,
+        "playing": false
+      },
+      "steam_guides": true
+    },
+    "steam:4002": {
+      "achievements": [],
+      "game": {
+        "done": 0,
+        "hardest_left": null,
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "4002",
+          "store": "steam"
+        },
+        "last_activity": 1763740000,
+        "name": "Protocolo Vento Sul",
+        "pinned": false,
+        "played": "yes",
+        "playing": false,
+        "playtime_min": 20,
+        "state": "no_data",
+        "total": 0,
+        "tracked": 0
+      },
+      "prefs": {
+        "hidden": false,
+        "note": "",
+        "played": null,
+        "playing": false
+      },
+      "steam_guides": true
+    },
+    "steam:620": {
+      "achievements": [
+        {
+          "description": "Acenda o farol pela primeira vez.",
+          "done": true,
+          "hidden": false,
+          "id": "FIRST_LIGHT",
+          "name": "Primeira luz",
+          "note": "",
+          "order": 0,
+          "rarity": 91.4,
+          "tracked": false,
+          "unlocked_at": 1794844000
+        },
+        {
+          "description": "Atravesse o canal na maré cheia.",
+          "done": true,
+          "hidden": false,
+          "id": "TIDE",
+          "name": "Contra a maré",
+          "note": "",
+          "order": 0,
+          "rarity": 63.0,
+          "tracked": false,
+          "unlocked_at": 1795621600
+        },
+        {
+          "description": "Sobreviva a 30 noites.",
+          "done": true,
+          "hidden": false,
+          "id": "KEEPER",
+          "name": "Faroleiro",
+          "note": "",
+          "order": 1,
+          "rarity": 28.7,
+          "tracked": true,
+          "unlocked_at": 1797263200
+        },
+        {
+          "description": "Encontre todas as páginas do diário.",
+          "done": false,
+          "hidden": false,
+          "id": "LOGBOOK",
+          "name": "Diário completo",
+          "note": "",
+          "order": 3,
+          "rarity": 11.2,
+          "tracked": true,
+          "unlocked_at": null
+        },
+        {
+          "description": "",
+          "done": false,
+          "hidden": true,
+          "id": "BELL",
+          "name": "BELL",
+          "note": "",
+          "order": 0,
+          "rarity": 6.1,
+          "tracked": false,
+          "unlocked_at": null
+        },
+        {
+          "description": "Termine a ilha norte sem usar a lanterna.",
+          "done": false,
+          "hidden": false,
+          "id": "NO_LAMP",
+          "name": "Às escuras",
+          "note": "Salvar antes da caverna; a chave fica atrás da boia.",
+          "order": 2,
+          "rarity": 4.8,
+          "tracked": true,
+          "unlocked_at": null
+        },
+        {
+          "description": "Termine o jogo no modo Tormenta.",
+          "done": false,
+          "hidden": false,
+          "id": "STORM",
+          "name": "Olho da tempestade",
+          "note": "",
+          "order": 0,
+          "rarity": 1.9,
+          "tracked": false,
+          "unlocked_at": null
+        }
+      ],
+      "game": {
+        "done": 3,
+        "hardest_left": {
+          "id": "STORM",
+          "name": "Olho da tempestade",
+          "rarity": 1.9
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "620",
+          "store": "steam"
+        },
+        "last_activity": 1798213600,
+        "name": "Farol de Sal",
+        "pinned": true,
+        "played": "yes",
+        "playing": true,
+        "playtime_min": 1265,
+        "state": "ok",
+        "total": 7,
+        "tracked": 2
+      },
+      "prefs": {
+        "hidden": false,
+        "note": "",
+        "played": null,
+        "playing": true
+      },
+      "steam_guides": true
+    }
+  },
+  "library": {
+    "accounts": [
+      {
+        "connected": true,
+        "error": null,
+        "last_sync": 1798213600,
+        "store": "steam"
+      },
+      {
+        "connected": true,
+        "error": null,
+        "last_sync": 1798213600,
+        "store": "gog"
+      },
+      {
+        "connected": false,
+        "error": {
+          "code": "auth",
+          "message": "Epic respondeu HTTP 400 (se persistir, entre de novo na Epic)"
+        },
+        "last_sync": 1797608800,
+        "store": "epic"
+      }
+    ],
+    "closest": [
+      {
+        "id": "1588000",
+        "store": "gog"
+      },
+      {
+        "id": "1145",
+        "store": "steam"
+      },
+      {
+        "id": "9773aa1aa54f4f7b80e44bef04986cea",
+        "store": "epic"
+      },
+      {
+        "id": "1207658",
+        "store": "gog"
+      },
+      {
+        "id": "620",
+        "store": "steam"
+      }
+    ],
+    "games": [
+      {
+        "done": 0,
+        "hardest_left": {
+          "id": "BLOOM",
+          "name": "Floração",
+          "rarity": 14.0
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "4000",
+          "store": "steam"
+        },
+        "last_activity": null,
+        "name": "Jardim de Ferrugem",
+        "pinned": false,
+        "played": "no",
+        "playing": false,
+        "playtime_min": 0,
+        "state": "ok",
+        "total": 2,
+        "tracked": 0
+      },
+      {
+        "done": 0,
+        "hardest_left": {
+          "id": "GLASS",
+          "name": "Ampulheta",
+          "rarity": 9.0
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "1588000",
+          "store": "gog"
+        },
+        "last_activity": null,
+        "name": "Relojoeiro de Areia",
+        "pinned": false,
+        "played": "unknown",
+        "playing": false,
+        "playtime_min": null,
+        "state": "ok",
+        "total": 2,
+        "tracked": 0
+      },
+      {
+        "done": 2,
+        "hardest_left": {
+          "id": "ARCHIVE",
+          "name": "Arquivo morto",
+          "rarity": 8.4
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "1145",
+          "store": "steam"
+        },
+        "last_activity": 1798040800,
+        "name": "Oficina Orbital",
+        "pinned": false,
+        "played": "yes",
+        "playing": true,
+        "playtime_min": 310,
+        "state": "ok",
+        "total": 4,
+        "tracked": 0
+      },
+      {
+        "done": 0,
+        "hardest_left": {
+          "id": "MASTER",
+          "name": "Mestre sineiro",
+          "rarity": 7.5
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "1495134",
+          "store": "gog"
+        },
+        "last_activity": null,
+        "name": "Sino de Cobre",
+        "pinned": false,
+        "played": "no",
+        "playing": false,
+        "playtime_min": 0,
+        "state": "ok",
+        "total": 2,
+        "tracked": 0
+      },
+      {
+        "done": 1,
+        "hardest_left": {
+          "id": "ABYSS",
+          "name": "Abismo",
+          "rarity": 5.0
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "9773aa1aa54f4f7b80e44bef04986cea",
+          "store": "epic"
+        },
+        "last_activity": 1797608800,
+        "name": "Maré de Vidro",
+        "pinned": false,
+        "played": "yes",
+        "playing": true,
+        "playtime_min": 140,
+        "state": "ok",
+        "total": 3,
+        "tracked": 0
+      },
+      {
+        "done": 1,
+        "hardest_left": {
+          "id": "SECRET_KING",
+          "name": "O rei submerso",
+          "rarity": 3.3
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "1207658",
+          "store": "gog"
+        },
+        "last_activity": 1792252000,
+        "name": "Crônicas do Pântano",
+        "pinned": false,
+        "played": "yes",
+        "playing": false,
+        "playtime_min": null,
+        "state": "ok",
+        "total": 4,
+        "tracked": 1
+      },
+      {
+        "done": 3,
+        "hardest_left": {
+          "id": "STORM",
+          "name": "Olho da tempestade",
+          "rarity": 1.9
+        },
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "620",
+          "store": "steam"
+        },
+        "last_activity": 1798213600,
+        "name": "Farol de Sal",
+        "pinned": true,
+        "played": "yes",
+        "playing": true,
+        "playtime_min": 1265,
+        "state": "ok",
+        "total": 7,
+        "tracked": 2
+      },
+      {
+        "done": 4,
+        "hardest_left": null,
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "2300",
+          "store": "steam"
+        },
+        "last_activity": 1782748000,
+        "name": "Ferrovia Fantasma",
+        "pinned": false,
+        "played": "yes",
+        "playing": false,
+        "playtime_min": 900,
+        "state": "ok",
+        "total": 4,
+        "tracked": 0
+      },
+      {
+        "done": 0,
+        "hardest_left": null,
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "4001",
+          "store": "steam"
+        },
+        "last_activity": 1790092000,
+        "name": "Caderno de Bordo",
+        "pinned": false,
+        "played": "yes",
+        "playing": false,
+        "playtime_min": 55,
+        "state": "no_achievements",
+        "total": 0,
+        "tracked": 0
+      },
+      {
+        "done": 0,
+        "hardest_left": null,
+        "has_cover": false,
+        "hidden": false,
+        "key": {
+          "id": "4002",
+          "store": "steam"
+        },
+        "last_activity": 1763740000,
+        "name": "Protocolo Vento Sul",
+        "pinned": false,
+        "played": "yes",
+        "playing": false,
+        "playtime_min": 20,
+        "state": "no_data",
+        "total": 0,
+        "tracked": 0
+      }
+    ],
+    "playing_now": [
+      {
+        "id": "620",
+        "store": "steam"
+      },
+      {
+        "id": "1145",
+        "store": "steam"
+      },
+      {
+        "id": "9773aa1aa54f4f7b80e44bef04986cea",
+        "store": "epic"
+      }
+    ],
+    "tracked": [
+      {
+        "achievement": {
+          "description": "Acenda todas as lanternas.",
+          "done": false,
+          "hidden": false,
+          "id": "LANTERN",
+          "name": "Vaga-lume",
+          "note": "São 9 lanternas.",
+          "order": 1,
+          "rarity": 19.6,
+          "tracked": true,
+          "unlocked_at": null
+        },
+        "key": {
+          "id": "1207658",
+          "store": "gog"
+        },
+        "name": "Crônicas do Pântano",
+        "steam_guides": false
+      },
+      {
+        "achievement": {
+          "description": "Sobreviva a 30 noites.",
+          "done": true,
+          "hidden": false,
+          "id": "KEEPER",
+          "name": "Faroleiro",
+          "note": "",
+          "order": 1,
+          "rarity": 28.7,
+          "tracked": true,
+          "unlocked_at": 1797263200
+        },
+        "key": {
+          "id": "620",
+          "store": "steam"
+        },
+        "name": "Farol de Sal",
+        "steam_guides": true
+      },
+      {
+        "achievement": {
+          "description": "Termine a ilha norte sem usar a lanterna.",
+          "done": false,
+          "hidden": false,
+          "id": "NO_LAMP",
+          "name": "Às escuras",
+          "note": "Salvar antes da caverna; a chave fica atrás da boia.",
+          "order": 2,
+          "rarity": 4.8,
+          "tracked": true,
+          "unlocked_at": null
+        },
+        "key": {
+          "id": "620",
+          "store": "steam"
+        },
+        "name": "Farol de Sal",
+        "steam_guides": true
+      },
+      {
+        "achievement": {
+          "description": "Encontre todas as páginas do diário.",
+          "done": false,
+          "hidden": false,
+          "id": "LOGBOOK",
+          "name": "Diário completo",
+          "note": "",
+          "order": 3,
+          "rarity": 11.2,
+          "tracked": true,
+          "unlocked_at": null
+        },
+        "key": {
+          "id": "620",
+          "store": "steam"
+        },
+        "name": "Farol de Sal",
+        "steam_guides": true
+      }
+    ],
+    "view": {
+      "ach_sort": "rarity_desc",
+      "completed": "hide",
+      "hide_done": true,
+      "no_achievements": "hide",
+      "sort": "closest",
+      "store": "all",
+      "unplayed": "hide"
+    }
+  },
+  "sync_status": {
+    "current": 3,
+    "failed": 0,
+    "label": "Farol de Sal",
+    "running": true,
+    "store": "steam",
+    "total": 6
+  }
+}

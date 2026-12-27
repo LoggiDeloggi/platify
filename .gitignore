@@ -1,0 +1,12 @@
+.env
+target/
+tracker.json
+gog.json
+epic.json
+tokens.json
+*.tmp
+prefs.json
+covers/
+sync.lock
+prefs.lock
+gen/
